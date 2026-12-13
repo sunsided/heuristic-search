@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/sunsided/heuristic-search/compare/v0.4.0...v0.5.0) - 2026-12-13
+
+### Added
+
+- Add publishing of the npm package
+- Add JavaScript bindings over WebAssembly
+
+### Fixed
+
+- Fix the outdated pins of rust-toolchain
+
 ## [0.4.0](https://github.com/sunsided/heuristic-search/compare/v0.3.0...v0.4.0) - 2026-11-27
 
 ### Breaking
