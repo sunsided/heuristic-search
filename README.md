@@ -153,6 +153,13 @@ prints the states it expanded and the time it took, and asserts that the costs a
 Run one with `cargo run --release --example contraction_hierarchies`. `crowd_pathfinding`,
 `parallel_hda_star` and `indoor_navigation` need `--features parallel`.
 
+## JavaScript and TypeScript
+
+The directory [`wasm`](https://github.com/sunsided/heuristic-search/tree/main/wasm#readme) has
+bindings for browsers and Node: every search, compiled to WebAssembly, with TypeScript
+declarations. They are on npm as
+[`@sunsided/heuristic-search`](https://www.npmjs.com/package/@sunsided/heuristic-search).
+
 ## MSRV
 
 Rust 1.85 (`rust-version` in `Cargo.toml`). The MSRV is a signal, not a contract: it may

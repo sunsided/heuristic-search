@@ -1,0 +1,48 @@
+{
+  "name": "@sunsided/heuristic-search",
+  "version": "0.0.0",
+  "description": "Heuristic graph search: A*, weighted, anytime, bounded-suboptimal, bidirectional, incremental and real-time search on grids and graphs, in WebAssembly",
+  "keywords": [
+    "search",
+    "astar",
+    "pathfinding",
+    "heuristic",
+    "planning",
+    "wasm"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "author": "Markus Mayer",
+  "homepage": "https://github.com/sunsided/heuristic-search/tree/main/wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sunsided/heuristic-search.git",
+    "directory": "wasm"
+  },
+  "bugs": "https://github.com/sunsided/heuristic-search/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": [
+    "./index.js",
+    "./pkg/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "pkg/heuristic_search_wasm.js",
+    "pkg/module.js",
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
