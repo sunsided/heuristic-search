@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0](https://github.com/sunsided/heuristic-search/compare/v0.5.0...v0.6.0) - 2026-12-28
+
+### Added
+
+- Add JpsRoutes, the ways around the obstacles of a grid
+
+### Changed
+
+- Compare whole costs in the test of rounds around a pillar
+- Try only forced side steps in jps
+
 ## [0.5.0](https://github.com/sunsided/heuristic-search/compare/v0.4.0...v0.5.0) - 2026-12-13
 
 ### Added
