@@ -223,15 +223,17 @@ fn unreachable_goal_ends_the_search() {
 }
 
 /// A start that is the goal is a route of no moves; the next ones circle the pillar, once in
-/// each direction.
+/// each direction. No round has a diagonal move, since the pillar is at every corner.
 #[test]
 fn rounds_from_the_goal_to_itself() {
     let map = Map::parse(&["...", ".#.", "..."]);
     let routes = take(&mut JpsRoutes::new(&map, (0, 0), (0, 0)), 5);
 
-    let costs: Vec<u32> = routes.iter().map(|route| route.cost.straight()).collect();
-    assert_eq!(costs, [0, 8, 8, 16, 16]);
+    let costs: Vec<Octile> = routes.iter().map(|route| route.cost).collect();
+    assert_eq!(costs, [0, 8, 8, 16, 16].map(|moves| Octile::new(moves, 0)));
     assert!(routes[0].is_empty());
+    assert_ne!(routes[1].actions[0], routes[2].actions[0]);
+    check(&map, (0, 0), (0, 0));
 }
 
 /// Blocked, off-grid and missing starts have no routes; repeated starts count once.
