@@ -37,6 +37,16 @@ pub fn add(cases: &mut Cases) {
         );
     }
 
+    let mut routes = hs::JpsRoutes::new(grid, start, goal);
+    let mut calls = Vec::new();
+    for limit in [1, LIMIT, 1000, 1000, 1000] {
+        let result = routes.next_route(Limits::expansions(limit));
+        let expected = output::search(&output::octile(grid, result));
+        calls.push(json!(["nextRoute", [{ "maxExpansions": limit }], expected]));
+    }
+    calls.push(json!(["stats", null, output::stats(routes.stats())]));
+    cases.object("JpsRoutes", &json!([scene.problem()]), &calls);
+
     field(cases);
 }
 

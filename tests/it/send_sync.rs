@@ -4,9 +4,9 @@
 
 use heuristic_search::{
     AStarSearch, AdStar, AdStarMulti, AnytimeResult, DStarLite, DStarLiteMulti, EightConnected,
-    FlowField, FocalList, LearnedHeuristic, Limits, LpaStar, LpaStarMulti, MeetFn, MhaWeights,
-    Octile, OctileDistance, Outcome, ReplayError, SearchResult, Solution, Stats, TrialResult,
-    TrialStats, Weight, Workspace, focal_fn, heuristic_fn, meet_fn,
+    FlowField, FocalList, JpsRoutes, LearnedHeuristic, Limits, LpaStar, LpaStarMulti, MeetFn,
+    MhaWeights, Octile, OctileDistance, Outcome, ReplayError, SearchResult, Solution, Stats,
+    TrialResult, TrialStats, Weight, Workspace, focal_fn, heuristic_fn, meet_fn,
 };
 
 /// Compiles only if `T` is `Send` and `Sync`.
@@ -29,6 +29,7 @@ where
     K: Send + Sync,
 {
     assert_send_sync::<EightConnected<G>>();
+    assert_send_sync::<JpsRoutes<G>>();
     assert_send_sync::<SearchResult<S, A, C>>();
     assert_send_sync::<Outcome<S, A, C>>();
     assert_send_sync::<Solution<S, A, C>>();

@@ -1,4 +1,5 @@
-//! The searches that need a grid: jump point search, Theta*, and Field D*.
+//! The searches that need a grid: jump point search, also for several routes, Theta*, and
+//! Field D*.
 
 use heuristic_search::{
     self as hs, CostGrid, FieldDStar, GridCell, NonNegF64, SearchResult, UniformGrid,
@@ -67,6 +68,57 @@ pub fn jps(problem: &JsValue, options: &JsValue) -> Result<JsValue, JsValue> {
     let result = hs::jps_multi(grid, starts, goal, run.limit.clone());
 
     run.finish(&output::octile(grid, result))
+}
+
+/// See [`heuristic_search::JpsRoutes`]. Owns its grid.
+#[wasm_bindgen]
+pub struct JpsRoutes {
+    /// The grid, to turn cells into ids. The search has its own copy.
+    grid: Grid,
+    /// The search.
+    search: hs::JpsRoutes<Grid>,
+}
+
+#[wasm_bindgen]
+impl JpsRoutes {
+    /// Prepares a search on a grid with one goal.
+    ///
+    /// # Errors
+    ///
+    /// Returns an `Error` for invalid arguments.
+    #[wasm_bindgen(constructor)]
+    pub fn new(problem: &JsValue) -> Result<Self, JsValue> {
+        let problem = Problem::read(problem, &Failure::default())?;
+        let GridProblem { grid, starts, goal } = GridProblem::new(&problem)?;
+
+        Ok(Self {
+            grid: grid.clone(),
+            search: hs::JpsRoutes::new_multi(grid.clone(), starts, goal),
+        })
+    }
+
+    /// See [`heuristic_search::JpsRoutes::next_route`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an `Error` for invalid options.
+    #[wasm_bindgen(js_name = nextRoute)]
+    pub fn next_route(&mut self, options: &JsValue) -> Result<JsValue, JsValue> {
+        let limit = Fields::new("options", options, &[&LIMITS])?.limit(&Failure::default())?;
+        let result = self.search.next_route(limit);
+
+        write(&output::search(&output::octile(&self.grid, result)))
+    }
+
+    /// The counters of every call so far.
+    ///
+    /// # Errors
+    ///
+    /// Never.
+    #[wasm_bindgen(getter)]
+    pub fn stats(&self) -> Result<JsValue, JsValue> {
+        write(&output::stats(self.search.stats()))
+    }
 }
 
 /// See [`heuristic_search::theta_star`].

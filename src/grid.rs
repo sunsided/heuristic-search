@@ -1,6 +1,6 @@
 //! Searches specialised to 8-connected grids with uniform costs: the [`UniformGrid`]
 //! trait, the exact octile cost [`Octile`], the plain grid graph [`EightConnected`], and
-//! Jump Point Search ([`jps()`]).
+//! Jump Point Search ([`jps()`], [`JpsRoutes`]).
 //!
 //! A cell is `(x, y)` with `x < width` and `y < height`. A move goes to one of the eight
 //! neighbours: a straight move costs `1`, a diagonal move `√2`.
@@ -23,7 +23,7 @@ use core::ops::Add;
 
 use search_core::{Cost, Heuristic};
 
-pub use jps::{jps, jps_multi};
+pub use jps::{JpsRoutes, jps, jps_multi};
 pub use sight::LineOfSight;
 #[cfg(feature = "float")]
 pub use theta::{

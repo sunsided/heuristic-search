@@ -108,6 +108,7 @@ const types = {
   Heuristic: "Heuristic",
   HeuristicFn: "Heuristic",
   Hierarchy: "Hierarchy",
+  JpsRoutes: "JpsRoutes",
   LandmarkHeuristic: "LandmarkHeuristic",
   LandmarkSelection: "Landmarks",
   Landmarks: "Landmarks",

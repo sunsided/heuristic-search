@@ -1,5 +1,6 @@
 //! Jump Point Search (Harabor and Grastien 2011) for 8-connected grids without corner
-//! cutting: [`jps`] and [`jps_multi`].
+//! cutting: [`jps`] and [`jps_multi`], and for every way around the obstacles
+//! [`JpsRoutes`].
 //!
 //! JPS is A* over *jump points*. From a node reached in direction `d`, only the natural
 //! and forced neighbours are tried, and each try *jumps*: it walks on in that direction
@@ -12,12 +13,14 @@
 //!
 //! | arrived by          | neighbours tried                                   | jump stops at a cell with |
 //! | ------------------- | -------------------------------------------------- | ------------------------- |
-//! | straight `(dx, 0)`  | `(dx, 0)`, `(0, ±1)`, `(dx, ±1)`, where legal      | `(0, s)` open but `(-dx, s)` blocked, `s = ±1` |
+//! | straight `(dx, 0)`  | `(dx, 0)`, and `(0, s)`, `(dx, s)` where forced    | `(0, s)` open but `(-dx, s)` blocked, `s = ±1` (*forced*) |
 //! | diagonal `(dx, dy)` | `(dx, 0)`, `(0, dy)`, `(dx, dy)`, where legal      | a straight jump `(dx, 0)` or `(0, dy)` that stops |
 //!
-//! (and the transposed rules for `(0, dy)`). The search runs [`a_star`](crate::a_star)
+//! (and the transposed rules for `(0, dy)`; every step must also be legal). The search runs [`a_star`](crate::a_star)
 //! on a private jump graph whose nodes are `(cell, direction)` pairs, so one cell may be
 //! opened once per arrival direction (at most eight times).
+
+mod routes;
 
 use alloc::vec::Vec;
 
@@ -29,6 +32,8 @@ use crate::grid::{
 };
 use crate::outcome::{Outcome, SearchResult, Solution, Stats};
 use crate::problem::Successors;
+
+pub use routes::JpsRoutes;
 
 /// Jump Point Search from `start` to `goal` on an 8-connected grid: a cheapest path,
 /// usually after far fewer expansions than A*.
@@ -190,20 +195,31 @@ impl<G: UniformGrid> Successors for JumpGraph<'_, G> {
 }
 
 impl<G: UniformGrid> JumpGraph<'_, G> {
-    /// The legal steps from `cell` worth trying after arriving in direction `arrival`.
-    fn pruned_steps(&self, cell: GridCell, (dx, dy): GridStep) -> impl Iterator<Item = GridStep> {
+    /// The legal steps from `cell` worth trying after arriving in direction `arrival`: the
+    /// natural and the forced ones. A step to the side that is not forced has a path around
+    /// `cell` that is at most as long and that another node covers.
+    fn pruned_steps(
+        &self,
+        cell: GridCell,
+        arrival @ (dx, dy): GridStep,
+    ) -> impl Iterator<Item = GridStep> {
         // The first `count` entries are the candidates; the rest is padding.
         let pad = (0, 0);
-        let (candidates, count) = match (dx, dy) {
+        let (candidates, count) = match arrival {
             (0, 0) => (crate::grid::STEPS, 8),
-            (_, 0) => (
-                [(dx, 0), (0, 1), (0, -1), (dx, 1), (dx, -1), pad, pad, pad],
-                5,
-            ),
-            (0, _) => (
-                [(0, dy), (1, 0), (-1, 0), (1, dy), (-1, dy), pad, pad, pad],
-                5,
-            ),
+            (_, 0) | (0, _) => {
+                let mut candidates = [arrival, pad, pad, pad, pad, pad, pad, pad];
+                let mut count = 1;
+                for side in sides(arrival) {
+                    if self.is_forced(cell, arrival, side) {
+                        candidates[count] = side;
+                        candidates[count + 1] = (side.0 + dx, side.1 + dy);
+                        count += 2;
+                    }
+                }
+
+                (candidates, count)
+            }
             _ => ([(dx, 0), (0, dy), (dx, dy), pad, pad, pad, pad, pad], 3),
         };
 
@@ -224,6 +240,12 @@ impl<G: UniformGrid> JumpGraph<'_, G> {
     }
 
     /// A straight jump: walks until the goal or a cell with a forced neighbour.
+    #[expect(
+        clippy::inline_always,
+        reason = "the inner loop of every jump; in a program with both `jps` and `JpsRoutes` \
+                  it is not inlined otherwise, and jumps take half as long again"
+    )]
+    #[inline(always)]
     fn jump_straight(&self, mut cell: GridCell, step: GridStep) -> Option<(GridCell, u32)> {
         let mut moves = 0;
         loop {
@@ -259,14 +281,21 @@ impl<G: UniformGrid> JumpGraph<'_, G> {
         }
     }
 
-    /// Returns `true` if `cell`, reached by the straight `step`, has a forced neighbour: a
-    /// side cell that is open while the side cell behind it is blocked.
-    fn has_forced_neighbour(&self, cell: GridCell, (dx, dy): GridStep) -> bool {
-        let (side, back) = ((dy, dx), (-dx, -dy));
-        [1, -1].into_iter().any(|sign| {
-            let lateral = (side.0 * sign, side.1 * sign);
-            passable(self.grid, cell, lateral)
-                && !passable(self.grid, cell, (lateral.0 + back.0, lateral.1 + back.1))
-        })
+    /// Returns `true` if `cell`, reached by the straight `step`, has a forced neighbour.
+    fn has_forced_neighbour(&self, cell: GridCell, step: GridStep) -> bool {
+        sides(step)
+            .into_iter()
+            .any(|side| self.is_forced(cell, step, side))
     }
+
+    /// Returns `true` if the neighbour of `cell` on `side` is forced after the straight
+    /// `step`: it is open while the cell behind it is blocked.
+    fn is_forced(&self, cell: GridCell, (dx, dy): GridStep, side: GridStep) -> bool {
+        passable(self.grid, cell, side) && !passable(self.grid, cell, (side.0 - dx, side.1 - dy))
+    }
+}
+
+/// The two steps to the side of the straight `step`.
+fn sides((dx, dy): GridStep) -> [GridStep; 2] {
+    [(dy, dx), (-dy, -dx)]
 }

@@ -18,10 +18,10 @@ use std::hint::black_box;
 use criterion::Criterion;
 use heuristic_search::{
     AdStar, ContractionHierarchy, DStarLite, DynamicGraph, EdgeSelector, EesEstimates,
-    EightConnected, FocalList, GridCell, Hierarchy, LandmarkSelection, Landmarks, Limits,
-    MhaWeights, Octile, OctileDistance, Predecessors, Successors, UniformGrid, Weight, Zero,
-    a_star, ana_star, ara_star, beam_search, beam_stack_search, bidirectional_dijkstra, dfs, dps,
-    ees, focal_fn, focal_search, fringe_search, heuristic_fn, hierarchical_a_star, ida_star,
+    EightConnected, FocalList, GridCell, Hierarchy, JpsRoutes, LandmarkSelection, Landmarks,
+    Limits, MhaWeights, Octile, OctileDistance, Predecessors, Successors, UniformGrid, Weight,
+    Zero, a_star, ana_star, ara_star, beam_search, beam_stack_search, bidirectional_dijkstra, dfs,
+    dps, ees, focal_fn, focal_search, fringe_search, heuristic_fn, hierarchical_a_star, ida_star,
     ida_star_tt, iddfs, jps, lazy_sp, lss_lrta_star, mha_star, mm, nbs, rbfs, sma_star,
 };
 
@@ -230,6 +230,23 @@ fn bench_beam(c: &mut Criterion, grid: &Grid) {
     });
 }
 
+/// A square grid with a pillar of 4 x 4 cells in the middle of each 8 x 8 block.
+struct Pillars;
+
+impl UniformGrid for Pillars {
+    fn width(&self) -> usize {
+        SIZE
+    }
+
+    fn height(&self) -> usize {
+        SIZE
+    }
+
+    fn is_passable(&self, x: usize, y: usize) -> bool {
+        !((2..6).contains(&(x % 8)) && (2..6).contains(&(y % 8)))
+    }
+}
+
 /// Jump Point Search and hierarchical A* against A* on the same 8-connected grid, around
 /// the wall.
 fn bench_jps(c: &mut Criterion, grid: &Grid) {
@@ -237,6 +254,15 @@ fn bench_jps(c: &mut Criterion, grid: &Grid) {
     let (start, goal) = ((0, 0), (0, SIZE - 1));
     c.bench_function("jps grid", |b| {
         b.iter(|| black_box(jps(grid, start, goal, Limits::NONE)));
+    });
+    let pillars = Pillars;
+    c.bench_function("jps_routes 10 routes between pillars", |b| {
+        b.iter(|| {
+            let mut routes = JpsRoutes::new(&pillars, start, (SIZE - 1, SIZE - 1));
+            for _ in 0..10 {
+                black_box(routes.next_route(Limits::NONE));
+            }
+        });
     });
     let clusters = Hierarchy::grid(grid, 8);
     let distance = |a: &GridCell, b: &GridCell| Octile::between(*a, *b);

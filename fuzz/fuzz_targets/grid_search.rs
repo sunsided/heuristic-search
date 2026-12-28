@@ -1,6 +1,7 @@
 //! Fuzzes Jump Point Search on small grids built from raw bytes: JPS must find the same
 //! octile cost as Dijkstra and A* on the plain 8-connected graph of the same grid, and its
-//! sparse path must run from the start to the goal. JPS skips a blocked or off-grid start
+//! sparse path must run from the start to the goal. The first of the `JpsRoutes` must have the
+//! same cost, and the next ones must be different paths in order of cost. JPS skips a blocked or off-grid start
 //! and cannot reach such a goal, while the general searches accept a start that is the goal
 //! anywhere, so those endpoints expect no path.
 
@@ -8,12 +9,15 @@
 #![forbid(unsafe_code)]
 
 use heuristic_search::{
-    EightConnected, GridCell, Limits, OctileDistance, UniformGrid, a_star, dijkstra, jps,
+    EightConnected, GridCell, JpsRoutes, Limits, OctileDistance, UniformGrid, a_star, dijkstra, jps,
 };
 use libfuzzer_sys::fuzz_target;
 
 /// The most columns and rows a fuzzed grid has.
 const MAX_SIDE: usize = 12;
+
+/// How many routes to ask for.
+const ROUTES: usize = 8;
 
 /// A grid of passable (`true`) and blocked cells.
 struct Map {
@@ -95,5 +99,22 @@ fuzz_target!(|data: &[u8]| {
     if let Some(solution) = result.solution() {
         assert_eq!(solution.states[0], start, "jps starts elsewhere");
         assert_eq!(solution.states.last(), Some(&goal), "jps ends elsewhere");
+    }
+
+    let mut search = JpsRoutes::new(&map, start, goal);
+    let routes: Vec<_> = (0..ROUTES)
+        .map_while(|_| search.next_route(Limits::NONE).into_solution())
+        .collect();
+    assert_eq!(
+        routes.first().map(|route| route.cost),
+        expected,
+        "first route"
+    );
+    assert!(
+        routes.is_sorted_by_key(|route| route.cost),
+        "routes out of order"
+    );
+    for (index, route) in routes.iter().enumerate() {
+        assert!(!routes[..index].contains(route), "a route came twice");
     }
 });
