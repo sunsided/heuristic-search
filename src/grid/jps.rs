@@ -1,5 +1,6 @@
 //! Jump Point Search (Harabor and Grastien 2011) for 8-connected grids without corner
-//! cutting: [`jps`] and [`jps_multi`].
+//! cutting: [`jps`] and [`jps_multi`], and for every way around the obstacles
+//! [`JpsRoutes`].
 //!
 //! JPS is A* over *jump points*. From a node reached in direction `d`, only the natural
 //! and forced neighbours are tried, and each try *jumps*: it walks on in that direction
@@ -19,6 +20,8 @@
 //! on a private jump graph whose nodes are `(cell, direction)` pairs, so one cell may be
 //! opened once per arrival direction (at most eight times).
 
+mod routes;
+
 use alloc::vec::Vec;
 
 use search_core::{Budget, Heuristic};
@@ -29,6 +32,8 @@ use crate::grid::{
 };
 use crate::outcome::{Outcome, SearchResult, Solution, Stats};
 use crate::problem::Successors;
+
+pub use routes::JpsRoutes;
 
 /// Jump Point Search from `start` to `goal` on an 8-connected grid: a cheapest path,
 /// usually after far fewer expansions than A*.
@@ -235,6 +240,12 @@ impl<G: UniformGrid> JumpGraph<'_, G> {
     }
 
     /// A straight jump: walks until the goal or a cell with a forced neighbour.
+    #[expect(
+        clippy::inline_always,
+        reason = "the inner loop of every jump; in a program with both `jps` and `JpsRoutes` \
+                  it is not inlined otherwise, and jumps take half as long again"
+    )]
+    #[inline(always)]
     fn jump_straight(&self, mut cell: GridCell, step: GridStep) -> Option<(GridCell, u32)> {
         let mut moves = 0;
         loop {

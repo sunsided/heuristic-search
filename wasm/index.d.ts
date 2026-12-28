@@ -407,6 +407,28 @@ export type GridProblem = GoalProblem<GridGraph>;
 export function jps(problem: GridProblem, options?: Limits): Result<GridGraph>;
 
 /**
+ * The ways around the obstacles of a grid, cheapest first. Two routes pass at least one obstacle
+ * on different sides, or circle it a different number of times, and each is a cheapest path of
+ * its kind. A route may visit a cell twice. With an obstacle to circle, the routes never run out.
+ * It has its own copy of the grid.
+ */
+export class JpsRoutes {
+  constructor(problem: GridProblem);
+
+  /**
+   * The next route; `"unsolvable"` if there is no further one. After a limit, the next call
+   * continues the search. The limits and the stats of the result are those of this call.
+   */
+  nextRoute(options?: Limits): Result<GridGraph>;
+
+  /** The counters of every call so far. */
+  readonly stats: Stats;
+
+  /** Frees the memory. Without it, the garbage collector does so at some time. */
+  free(): void;
+}
+
+/**
  * Theta\*: a short path between cells at any angle. Its states are the cells where the path
  * turns, and its cost is its length.
  */

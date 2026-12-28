@@ -263,6 +263,7 @@ const wrong = [
   [() => new hs.AStarSearch(across, { weight: 2 }), /only the algorithm weightedAStar has a weight/],
   [() => new hs.FlowField({ graph: { ...numbers, predecessors: undefined }, goal: 1 }), /predecessors/],
   [() => hs.jps(along), /needs a grid/],
+  [() => new hs.JpsRoutes(along), /needs a grid/],
   [() => hs.jps({ graph: grid, start: 0, goals: [1, 2] }), /exactly one goal/],
   [() => hs.nbs({ graph: line, start: 0, isGoal: () => true }), /goal/],
   [() => hs.aStar({ graph: grid, start: 12, goal: 0 }), /12 is not a vertex/],

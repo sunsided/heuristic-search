@@ -96,6 +96,8 @@
 //! [`UniformGrid`]), with the exact octile cost [`Octile`]:
 //!
 //! - [`jps`]: Jump Point Search, cheapest path, expanding only jump points.
+//! - [`JpsRoutes`]: Multi-Solution Jump Point Search, the cheapest path of every way around
+//!   the obstacles, cheapest first.
 //! - `theta_star` and `lazy_theta_star` (feature `float`): Theta* and Lazy Theta*,
 //!   any-angle paths between cell centres on a [`LineOfSight`] grid, with Euclidean
 //!   float costs; never longer than the cheapest 8-connected path (Theta*).
@@ -303,8 +305,8 @@ pub use grid::{
     AnyAngleResult, CostGrid, lazy_theta_star, lazy_theta_star_multi, theta_star, theta_star_multi,
 };
 pub use grid::{
-    EightConnected, GridCell, GridStep, LineOfSight, Octile, OctileDistance, UniformGrid, jps,
-    jps_multi,
+    EightConnected, GridCell, GridStep, JpsRoutes, LineOfSight, Octile, OctileDistance,
+    UniformGrid, jps, jps_multi,
 };
 #[cfg(feature = "parallel")]
 pub use hda::{hda_star, hda_star_multi};

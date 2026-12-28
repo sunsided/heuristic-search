@@ -14,6 +14,7 @@ export {
   FieldDStar,
   FlowField,
   Hierarchy,
+  JpsRoutes,
   LandmarkHeuristic,
   Landmarks,
   LearnedHeuristic,

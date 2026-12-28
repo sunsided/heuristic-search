@@ -10,7 +10,7 @@ In scope:
 
 - foundational: BFS, DFS, Dijkstra, greedy best-first (GBFS), A*, IDA*;
 - linear- and bounded-memory: fringe search, RBFS, SMA*, beam search, beam-stack search;
-- uniform-cost grids: Jump Point Search (JPS); any-angle Theta* and Lazy Theta*;
+- uniform-cost grids: Jump Point Search (JPS) and Multi-Solution JPS; any-angle Theta* and Lazy Theta*;
 - hierarchical: HPA*-style A* over a region graph, with refinement across threads;
 - weighted and anytime: Weighted A* (WA*), ARA*, ANA*;
 - bounded-suboptimal: EES, DPS;
@@ -470,11 +470,33 @@ Per-algorithm notes:
   open but the one behind it blocked; diagonal: both components and the diagonal, stop
   where a straight jump stops). Jumps are loops, not recursion. Solutions are sparse (jump
   points, with one unit step per segment). A step to the side is tried only where it is
-  forced: trying every legal one is correct too, but opens up to a third more nodes. Property tests compare against Dijkstra on an
+  forced: trying every legal one is correct too, but opens up to a third more nodes, and
+  Multi-Solution JPS needs the exact rule. Property tests compare against Dijkstra on an
   independently written 8-connected graph over random maps with up to 45 % obstacles,
   replaying every segment move by move; a 200 000-case stress run on maps up to 30 x 30
   found no difference. On the 64 x 64 benchmark grid JPS takes 33 µs against 0.97 ms for
   A* on `EightConnected`.
+- `JpsRoutes` is Multi-Solution JPS (Sui 2026): the cheapest path of each homotopy class,
+  cheapest first. JPS pruning leaves exactly one path per class under the no-corner-cutting
+  rule, so a search over the jump graph without duplicate detection that goes on after the
+  goal lists the classes, and no topological signature is needed. It has its own loop,
+  because the engine merges paths to the same node.
+  - The paper has two variants: without a cap, which has to open every path cheaper than the
+    first route and never ends if the goal is unreachable and there is an obstacle to
+    circle; and with at most `k` expansions per node, which needs `k` in advance. Here the
+    cap is the number of the route wanted and grows with each one. Paths over the cap are
+    parked per node, and each new route opens the cheapest one of each node again. So the
+    first route costs about as much as JPS, the caller can ask for one more at any time, and
+    the search always ends. The proof is in the module docs of `grid/jps/routes.rs`.
+  - The paper's filters for routes that repeat no cell are left out. They drop classes that
+    contain such a path if the canonical one repeats a cell, and they do not work with a cap.
+  - Property tests compare the first 12 routes with a search over pairs of a cell and a
+    reduced crossing word (the paper's baseline), written without the grid helpers: same
+    costs, every class once, none missing. 20 000 cases per property found no difference.
+  - Median times on generated 512 x 512 maps, 40 queries each: 0.2 ms for one route and
+    1.1 ms for ten between 256 rooms with doors, 0.1 ms and 0.9 ms among 150 blocks. Single
+    blocked cells everywhere (25 %) are the bad case: 5 ms and 88 ms, for ten routes that
+    mostly cost the same.
 - Beam search keeps every generated state (kept or pruned) in a `SearchSpace` and never
   generates it again from a later layer; within a layer the cheapest path wins. It reports
   `Cutoff` instead of `Unsolvable` once the width has pruned anything.
@@ -1135,6 +1157,8 @@ rejected: they are not one-shot searches.
   ICAPS 2005.
 - D. Harabor, A. Grastien. Online graph pruning for pathfinding on grid maps. AAAI 2011.
   (JPS)
+- T. Sui. Homotopy-class enumeration with multi-solution jump point search.
+  arXiv:2612.36028, 2026. (MS-JPS)
 - A. Nash, K. Daniel, S. Koenig, A. Felner. Theta*: any-angle path planning on grids.
   AAAI 2007.
 - A. Nash, S. Koenig, C. Tovey. Lazy Theta*: any-angle path planning and path length

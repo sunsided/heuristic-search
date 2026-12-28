@@ -112,6 +112,7 @@ Classes keep their state between calls:
 | Class | Use |
 | --- | --- |
 | `AStarSearch` | Spread A\*, weighted A\*, GBFS or Dijkstra over several frames |
+| `JpsRoutes` | Several different routes on a grid, cheapest first |
 | `FlowField` | One search for any number of agents with the same goals |
 | `LpaStar`, `DStarLite`, `AdStar`, `FieldDStar`, `RealTimeDStar` | Plan again while costs change or the agent moves |
 | `ContractionHierarchy`, `Hierarchy` | Prepare a graph once for many queries |

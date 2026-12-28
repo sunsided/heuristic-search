@@ -8,6 +8,7 @@ import {
   focalSearch,
   Hierarchy,
   jps,
+  JpsRoutes,
   Landmarks,
   lazySp,
   LearnedHeuristic,
@@ -80,7 +81,9 @@ focalSearch(problem, { weight: 1.5, focal: (_state, parent) => (parent ? parent.
 lazySp(problem, { evaluate: (from, [dx], to) => from + dx + to, selector: "bisection" });
 araStar(problem, { weights: [3, 1], onSolution: ({ cost }, bound) => void (cost - bound) });
 beamStackSearch(problem, { width: 5, onSolution: ({ cost }) => void cost });
-void [maybe, pours, ups, trial, changed, values, direction];
+const route: number[] | undefined = new JpsRoutes({ graph: grid, start: 0, goal: 2 }).nextRoute()
+  .solution?.states;
+void [route, maybe, pours, ups, trial, changed, values, direction];
 
 // @ts-expect-error: the weight is required.
 weightedAStar(problem, {});
@@ -92,6 +95,8 @@ aStar({ graph: grid, start: 0 });
 aStar({ graph: grid, start: 0, starts: [1], goal: 2 });
 // @ts-expect-error: only a grid has jump points.
 jps({ graph: { type: "edges", vertexCount: 3, edges: [], directed: true }, start: 0, goal: 2 });
+// @ts-expect-error: routes around obstacles need a grid.
+new JpsRoutes({ graph: { type: "edges", vertexCount: 3, edges: [], directed: true }, start: 0, goal: 2 });
 // @ts-expect-error: a planner cannot change the edges of an implicit graph.
 new LpaStar({ graph: jugs, start: 0, goal: 2 });
 // @ts-expect-error: the weight is required.

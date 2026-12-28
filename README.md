@@ -46,6 +46,7 @@ for the design behind it.
   fixed beam width
 - Grids: Jump Point Search (`jps`) on any `UniformGrid`, 8-connected without corner
   cutting, with the exact octile cost `Octile` (`a + b√2`, compared without rounding);
+  the ways around the obstacles, cheapest first (`JpsRoutes`, Multi-Solution JPS);
   `EightConnected` makes a grid a graph for the other searches; any-angle Theta* and
   Lazy Theta* (`theta_star`, `lazy_theta_star`, feature `float`) on a `LineOfSight` grid
 - Hierarchical A* (`hierarchical_a_star`, HPA*): a `Hierarchy` built once over a graph
